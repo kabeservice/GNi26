@@ -85,27 +85,10 @@ textarea{font:16px system-ui,sans-serif;border-radius:10px;border:1px solid var(
 .bd{position:absolute;left:0;border-radius:8px;background:var(--sel);opacity:.35}
 #ask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end}#ask.h{display:none}
 #al button{text-align:left}#al small{color:var(--mute);font-weight:400}
-.ch{margin:0;transform-origin:0 0}.zw{margin:0 auto}
-#tree,#cres{touch-action:pan-x pan-y}
-.nd.gr{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:5px 6px;gap:0;text-align:left}
-.gi{padding:1px 3px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}.gi.sel{background:var(--sel);font-weight:700;color:var(--acc)}
-#zc{position:fixed;right:10px;top:42%;display:grid;gap:6px;z-index:7}
-#zc button{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.15)}
-#tabs{grid-template-columns:repeat(4,1fr)}#tabs button{font-size:12.5px}
-#ksug{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}#ksug:empty{display:none}
-.kr{position:relative;display:flex;justify-content:space-between;padding:9px 12px;border-radius:8px;overflow:hidden;background:var(--bg);margin-top:6px}
-.kr i{position:absolute;left:0;top:0;bottom:0;background:var(--sel)}.kr span,.kr b{position:relative}.kr[data-k]{cursor:pointer}
-.big{font:700 46px Georgia,serif;color:var(--acc);line-height:1}
-.pn h3{margin:6px 0 0;font-size:13.5px;color:var(--mute);font-weight:600}
 </style></head><body>
 <div id="vw">
  <div class="hd"><div style="display:flex;justify-content:space-between;align-items:center"><h1>Family Tree</h1><button class="s" id="vt">List view</button></div><input id="q" placeholder="Search a name to view the lineage…" autocomplete="off" enterkeyhint="search"><div id="sug"></div></div>
  <main id="tree"></main>
-</div>
-<div id="ct" hidden>
- <div class="hd"><h1>Count</h1><input id="kq" placeholder="Type a name to count who comes under it…" autocomplete="off"><div id="ksug"></div></div>
- <section class="pn" id="kres"></section>
- <section class="pn" id="kall"></section>
 </div>
 <div id="cm" hidden>
  <div class="hd"><h1>Compare</h1><input id="cq" placeholder="Add a person (2 to 5)…" autocomplete="off"><div id="csug"></div></div>
@@ -128,9 +111,8 @@ textarea{font:16px system-ui,sans-serif;border-radius:10px;border:1px solid var(
  <button class="dng" id="xdel" hidden>Delete…</button></section>
  <section class="pn"><h2>Data</h2><p id="cnt"></p><button class="g" id="rst">Start over</button></section>
 </div>
-<div id="zc"><button id="zp" aria-label="Zoom in">+</button><button id="zm" aria-label="Zoom out">−</button><button id="zf" aria-label="Fit all">⤢</button></div>
 <div id="dock"><div id="card"><b id="sn"></b><div id="path"></div><div class="btns"><button class="g" id="ba">+ Descendant</button><button class="g" id="bcp">+ Compare</button><button id="bd">Download</button></div></div>
-<nav id="tabs"><button id="tv" class="on">🌳 View</button><button id="tc">⚖️ Compare</button><button id="tk">🔢 Count</button><button id="ts">⚙️ Settings</button></nav></div>
+<nav id="tabs"><button id="tv" class="on">🌳 View</button><button id="tc">⚖️ Compare</button><button id="ts">⚙️ Settings</button></nav></div>
 <div id="ask" class="h"><div class="sh"><h2 id="ak"></h2><div id="al" style="display:grid;gap:8px"></div><button class="g" id="ax">Cancel</button></div></div>
 <div id="pinov" class="h"><div class="sh"><h2 id="pt"></h2><input id="pi" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off"><div id="pe" style="color:#b3382c;min-height:18px"></div><button id="pgo">Unlock</button><button class="g" id="pcx">Cancel</button></div></div>
 <div id="sheet" class="h"><div class="sh">
@@ -156,25 +138,25 @@ function addLin(line,anc){
     if(!f){f={id:nid++,name:n,f:cur?cur.id:null};people.push(f)}cur=f});return cur}
 const sons=p=>{const c=chain(p.id);return c.length>1?'Son of '+c.slice(1,5).map(x=>x.name).join(' › ')+(c.length>5?' …':''):'Top of a line'};
 function openPath(id){chain(id).slice(1).forEach(a=>closed.delete(a.id))}
-function tab(t){$('vw').hidden=t!=='v';$('st').hidden=t!=='s';$('cm').hidden=t!=='c';$('ct').hidden=t!=='k';$('tk').classList.toggle('on',t==='k');$('zc').hidden=t==='s'||t==='k';curCont=t==='c'?'cres':'tree';$('tc').classList.toggle('on',t==='c');$('tv').classList.toggle('on',t==='v');$('ts').classList.toggle('on',t==='s');
-  if(t==='s'){$('card').style.display='none';renderSet()}else if(t==='c'){$('card').style.display='none';renderCmp()}else if(t==='k'){$('card').style.display='none';renderStats()}else render(true);window.scrollTo(0,0)}
-$('tv').onclick=()=>tab('v');$('ts').onclick=()=>tab('s');$('tc').onclick=()=>tab('c');$('tk').onclick=()=>tab('k');
+function tab(t){$('vw').hidden=t!=='v';$('st').hidden=t!=='s';$('cm').hidden=t!=='c';$('tc').classList.toggle('on',t==='c');$('tv').classList.toggle('on',t==='v');$('ts').classList.toggle('on',t==='s');
+  if(t==='s'){$('card').style.display='none';renderSet()}else if(t==='c'){$('card').style.display='none';renderCmp()}else render(true);window.scrollTo(0,0)}
+$('tv').onclick=()=>tab('v');$('ts').onclick=()=>tab('s');$('tc').onclick=()=>tab('c');
 function pick(id,scroll){sel=id;openPath(id);save();render(scroll)}
 function node(p){const ks=kids(p.id),o=!closed.has(p.id);
   return `<div class="n"><div class="r${p.id===sel?' sel':''}" data-id="${p.id}"><span class="c" data-t="${p.id}">${ks.length?(o?'▾':'▸'):'•'}</span><span>${esc(p.name)}</span>${ks.length&&!o?`<span class="ct">${ks.length}</span>`:''}</div>${o?ks.map(node).join(''):''}</div>`}
 function render(scroll){
   const roots=people.filter(x=>!x.f);
-  $('tree').innerHTML=roots.length?(vmode==='list'?roots.map(node).join(''):chart(roots.map(treeOf),{group:true,sel:new Set([sel]),path:new Set(sel&&by(sel)?chain(sel).map(x=>x.id):[])})):'<div class="empty">Nothing here yet.<br>Open Settings to add a lineage.</div>';
-  zoomApply('tree');const p=sel&&by(sel);$('card').style.display=p?'':'none';
-  if(p){const nn=subIds(p.id).size-1;$('sn').textContent=p.name+' · '+(nn?nn+' below':'no descendants');const c=chain(p.id);$('path').textContent=c.length>1?'Son of '+c.slice(1).map(x=>x.name).join(' › '):'Top of this line'}
+  $('tree').innerHTML=roots.length?(vmode==='list'?roots.map(node).join(''):chart(roots.map(treeOf),{sel:new Set([sel]),path:new Set(sel&&by(sel)?chain(sel).map(x=>x.id):[])})):'<div class="empty">Nothing here yet.<br>Open Settings to add a lineage.</div>';
+  const p=sel&&by(sel);$('card').style.display=p?'':'none';
+  if(p){$('sn').textContent=p.name;const c=chain(p.id);$('path').textContent=c.length>1?'Son of '+c.slice(1).map(x=>x.name).join(' › '):'Top of this line'}
   if(scroll){const e=document.querySelector('#tree .r.sel,#tree .nd.sel');e&&e.scrollIntoView({block:'center',inline:'center',behavior:'smooth'})}
   vsug()}
 $('tree').onclick=e=>{const t=e.target.closest('[data-t]');if(t){const id=+t.dataset.t;closed.has(id)?closed.delete(id):closed.add(id);render();return}
-  const r=e.target.closest('.gi,.r,.nd');if(r)pick(+r.dataset.id)};
+  const r=e.target.closest('.r,.nd');if(r)pick(+r.dataset.id)};
 function match(q){const tk=q.toLowerCase().split(/\s+/);
   return people.filter(p=>{const n=chain(p.id).map(x=>x.name.toLowerCase());if(!n[0].startsWith(tk[0]))return false;let i=1;
     return tk.slice(1).every(t=>{while(i<n.length){if(n[i++].startsWith(t))return true}return false})}).slice(0,7)}
-const hitsHtml=h=>h.map(p=>`<div class="sg" data-pick="${p.id}"><b>${esc(p.name)}</b><small>${esc(sons(p))}${nb(p.id)}</small></div>`).join('');
+const hitsHtml=h=>h.map(p=>`<div class="sg" data-pick="${p.id}"><b>${esc(p.name)}</b><small>${esc(sons(p))}</small></div>`).join('');
 function vsug(){const q=$('q').value.trim(),h=q?match(q):[];
   $('sug').innerHTML=q?(h.length?hitsHtml(h):'<div class="sg add" data-set="1">No match. Add it in Settings →</div>'):''}
 $('q').oninput=vsug;$('q').onkeydown=e=>{if(e.key==='Enter'){const f=$('sug').firstElementChild;f&&f.click()}};
@@ -247,7 +229,7 @@ function renderCmp(){cmp=cmp.filter(id=>by(id));
   if(cmp.length<2){$('cres').innerHTML='';$('cact').hidden=true;$('csum').innerHTML='';return}
   const{m,roots,ch}=build();
   $('csum').innerHTML=m?`Common ancestor: <b>${esc(m.name)}</b><br>`+cmp.map((id,i)=>`${esc(by(id).name)}: ${ch[i].findIndex(x=>x.id===m.id)} generation(s) below`).join(' · '):'No single common ancestor. Each line goes up to its top.';
-  $('cres').innerHTML=chart(roots,{sel:new Set(cmp),meet:m&&m.id,path:new Set()});zoomApply('cres');$('cact').hidden=false}
+  $('cres').innerHTML=chart(roots,{sel:new Set(cmp),meet:m&&m.id,path:new Set()});$('cact').hidden=false}
 $('bcp').onclick=()=>{cmpAdd(sel);tab('c')};
 $('cq').oninput=()=>{const q=$('cq').value.trim();$('csug').innerHTML=q?hitsHtml(match(q)):''};
 $('csug').onclick=e=>{const s=e.target.closest('.sg');if(!s)return;$('cq').value='';$('csug').innerHTML='';cmpAdd(+s.dataset.pick)};
@@ -339,22 +321,15 @@ $('fgo').onclick=()=>{if(ft)need('del',doFix)};
 /* chart + anchor */
 let vmode='chart';
 const treeOf=p=>({p,k:kids(p.id).map(treeOf)});
-function chart(roots,o){const NW=104,NH=46,GX=10,GY=34,LM=34;
-  const grp=n=>{const ks=n.k.map(grp),lv=ks.filter(c=>!c.k.length),no=ks.filter(c=>c.k.length);n.k=lv.length>=2?[...no,{g:lv.map(c=>c.p),p:lv[0].p,k:[]}]:ks;return n};
-  if(o.group)roots=roots.map(grp);
-  let leaf=0,mx=0;const all=[];
-  const lay=(n,d)=>{n.d=d;mx=Math.max(mx,d);all.push(n);if(!n.k.length)n.x=leaf++;else{n.k.forEach(k=>lay(k,d+1));n.x=(n.k[0].x+n.k[n.k.length-1].x)/2}};roots.forEach(r=>lay(r,0));
-  const hh=n=>n.g?Math.max(NH,12+n.g.length*20):NH,rh=[];all.forEach(n=>{rh[n.d]=Math.max(rh[n.d]||0,hh(n))});
-  const yy=[];let acc=8;for(let d=0;d<=mx;d++){yy[d]=acc;acc+=rh[d]+GY}
-  const W=LM+leaf*(NW+GX)+6,H=acc-GY+8,cx=n=>LM+n.x*(NW+GX)+NW/2,ty=n=>yy[n.d];
+function chart(roots,o){const NW=104,NH=46,GX=10,GY=34,LM=34;let leaf=0,mx=0;
+  const lay=(n,d)=>{n.d=d;mx=Math.max(mx,d);if(!n.k.length)n.x=leaf++;else{n.k.forEach(k=>lay(k,d+1));n.x=(n.k[0].x+n.k[n.k.length-1].x)/2}};roots.forEach(r=>lay(r,0));
+  const W=LM+leaf*(NW+GX)+6,H=(mx+1)*(NH+GY)-GY+16,cx=n=>LM+n.x*(NW+GX)+NW/2,ty=n=>8+n.d*(NH+GY);
   let bg='',pa='',nd='';
-  for(let d=0;d<=mx;d++){if(d%2===0)bg+=`<div class="bd" style="top:${yy[d]-8}px;height:${rh[d]+16}px;width:${W}px"></div>`;bg+=`<div class="gl" style="top:${yy[d]+rh[d]/2-8}px">${d+1}</div>`}
-  const go=n=>{n.k.forEach(k=>{const a=cx(n),b=cx(k),y1=ty(n)+hh(n),y2=ty(k),ym=(y1+y2)/2,hi=o.path.has(n.p.id)&&(k.g?k.g:[k.p]).some(x=>o.path.has(x.id));pa+=`<path class="${hi?'hi':''}" d="M${a},${y1}V${ym}H${b}V${y2}"/>`;go(k)});
-    const st=`left:${cx(n)-NW/2}px;top:${ty(n)}px;width:${NW}px;height:${hh(n)}px`;
-    nd+=n.g?`<div class="nd gr${n.g.some(x=>o.path.has(x.id))?' ip':''}" style="${st}">${n.g.map(x=>`<span class="gi${o.sel.has(x.id)?' sel':''}" data-id="${x.id}">${esc(x.name)}</span>`).join('')}</div>`
-      :`<div class="nd${o.path.has(n.p.id)?' ip':''}${o.sel.has(n.p.id)?' sel':''}${o.meet===n.p.id?' meet':''}" data-id="${n.p.id}" style="${st}">${esc(n.p.name)}</div>`};
+  for(let d=0;d<=mx;d++){const y=ty({d});if(d%2===0)bg+=`<div class="bd" style="top:${y-8}px;height:${NH+16}px;width:${W}px"></div>`;bg+=`<div class="gl" style="top:${y+NH/2-8}px">${d+1}</div>`}
+  const go=n=>{n.k.forEach(k=>{const a=cx(n),b=cx(k),y1=ty(n)+NH,y2=ty(k),ym=(y1+y2)/2;pa+=`<path class="${o.path.has(k.p.id)&&o.path.has(n.p.id)?'hi':''}" d="M${a},${y1}V${ym}H${b}V${y2}"/>`;go(k)});
+    nd+=`<div class="nd${o.path.has(n.p.id)?' ip':''}${o.sel.has(n.p.id)?' sel':''}${o.meet===n.p.id?' meet':''}" data-id="${n.p.id}" style="left:${cx(n)-NW/2}px;top:${ty(n)}px;width:${NW}px;height:${NH}px">${esc(n.p.name)}</div>`};
   roots.forEach(go);
-  return `<div class="zw" data-w="${W}" data-h="${H}"><div class="ch" style="width:${W}px;height:${H}px">${bg}<svg width="${W}" height="${H}">${pa}</svg>${nd}</div></div>`}
+  return `<div class="ch" style="width:${W}px;height:${H}px">${bg}<svg width="${W}" height="${H}">${pa}</svg>${nd}</div>`}
 $('vt').onclick=()=>{vmode=vmode==='chart'?'list':'chart';$('vt').textContent=vmode==='chart'?'List view':'Chart view';render(true)};
 function askAnchor(top,cs){return new Promise(res=>{$('ak').textContent='“'+top+'” is already in the tree. Where does it fit?';
   $('al').innerHTML=cs.slice(0,6).map(p=>`<button class="g" data-a="${p.id}">${esc(p.name)}<br><small>${esc(sons(p))}</small></button>`).join('')+'<button class="g" data-a="new">Keep it as a separate new line</button>';
@@ -363,35 +338,6 @@ function askAnchor(top,cs){return new Promise(res=>{$('ak').textContent='“'+to
 async function addAsk(line){const t=toks(line);if(!t.length)return null;const top=t[t.length-1],cs=people.filter(p=>p.name.toLowerCase()===top.toLowerCase());
   let anc=null;if(cs.length&&!cs.some(p=>!p.f)){anc=await askAnchor(top,cs);if(anc===false)return false}
   return addLin(line,anc)}
-/* zoom */
-let curCont='tree';const Z={tree:null,cres:null};
-function zoomApply(id){const c=$(id),zw=c.querySelector('.zw');if(!zw)return;const W=+zw.dataset.w,H=+zw.dataset.h;
-  let z=Z[id];if(z==null)z=Math.max(.3,Math.min(1,(c.clientWidth-20)/W));
-  zw.style.width=W*z+'px';zw.style.height=H*z+'px';zw.firstElementChild.style.transform='scale('+z+')';zw.dataset.z=z}
-function zoomBy(f,id){id=id||curCont;const c=$(id),zw=c.querySelector('.zw');if(!zw)return;const z0=+zw.dataset.z,z=Math.max(.25,Math.min(2.5,z0*f)),r=(c.scrollLeft+c.clientWidth/2)/(zw.offsetWidth||1);
-  Z[id]=z;zoomApply(id);c.scrollLeft=r*zw.offsetWidth-c.clientWidth/2}
-$('zp').onclick=()=>zoomBy(1.25);$('zm').onclick=()=>zoomBy(.8);$('zf').onclick=()=>{Z[curCont]=null;zoomApply(curCont)};
-let pd=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-['tree','cres'].forEach(id=>{const c=$(id);
-  c.addEventListener('touchstart',e=>{if(e.touches.length===2)pd=dist(e.touches)},{passive:true});
-  c.addEventListener('touchmove',e=>{if(e.touches.length===2&&pd){e.preventDefault();const d=dist(e.touches);zoomBy(d/pd,id);pd=d}},{passive:false});
-  c.addEventListener('touchend',()=>{pd=0})});
-/* counts */
-const nb=id=>{const n=subIds(id).size-1;return n?' · '+n+' below':''};
-function levelsBelow(id){const lv=[];let cur=[id];for(;;){const nx=cur.flatMap(i=>kids(i).map(k=>k.id));if(!nx.length)break;lv.push(nx.length);cur=nx}return lv}
-function krows(a){const mx=Math.max(1,...a.map(r=>r.n));return a.map(r=>`<div class="kr"${r.k?` data-k="${r.k}"`:''}><i style="width:${r.n/mx*100}%"></i><span>${esc(r.l)}</span><b>${r.n}</b></div>`).join('')}
-let kt=null;
-function renderStats(){if(!kt||!by(kt))kt=sel&&by(sel)?sel:null;const p=kt&&by(kt);
-  if(p){const lv=levelsBelow(p.id),tot=lv.reduce((a,b)=>a+b,0);
-    $('kres').innerHTML=`<h2>${esc(p.name)}</h2><p>${esc(sons(p))}</p><div class="big">${tot}</div><p>${tot?'people come under this name':'No one comes under this name yet'}</p>`
-     +(lv.length?'<h3>By generation, last first</h3>'+krows(lv.map((n,i)=>({l:i===0?'Children':ord(i+1)+' generation below',n})).reverse()):'')
-     +(kids(p.id).length?'<h3>Branches (tap to open)</h3>'+krows(kids(p.id).map(k=>({l:k.name,n:subIds(k.id).size,k:k.id})).sort((a,b)=>b.n-a.n)):'');$('kres').hidden=false}
-  else $('kres').hidden=true;
-  const lv=[];let cur=people.filter(x=>!x.f).map(x=>x.id);while(cur.length){lv.push(cur.length);cur=cur.flatMap(i=>kids(i).map(k=>k.id))}
-  $('kall').innerHTML=`<h2>Whole tree</h2><p><b>${people.length}</b> people across ${lv.length} generations</p>`+krows(lv.map((n,i)=>({l:'Generation '+(i+1),n})).reverse())}
-$('kq').oninput=()=>{const q=$('kq').value.trim();$('ksug').innerHTML=q?hitsHtml(match(q)):''};
-$('ksug').onclick=e=>{const d=e.target.closest('.sg');if(!d)return;kt=+d.dataset.pick;$('kq').value='';$('ksug').innerHTML='';renderStats()};
-$('kres').onclick=e=>{const d=e.target.closest('[data-k]');if(d){kt=+d.dataset.k;renderStats();window.scrollTo(0,0)}};
 (async()=>{try{DL=await window.claude?.use('downloads')}catch(e){}})();
 load();tab('v');
 </script></body></html>
