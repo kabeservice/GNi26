@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Family Tree</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f6f5e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family Tree"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2a27;--mute:#7a766d;--line:#d6cfc1;--acc:#2f6f5e;--sel:#dff0ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--card:#292723;--ink:#f0ece4;--mute:#9b968b;--line:#4a463e;--acc:#6fc4ab;--sel:#24403a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1b19;--card:#292723;--ink:#f0ece4;--mute:#9b968b;--line:#4a463e;--acc:#6fc4ab;--sel:#24403a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;padding-bottom:150px}
+.hd{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1{font:700 20px Georgia,serif;margin:0 0 8px}
+input,select,button{font:16px system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 12px;width:100%}
+button{background:var(--acc);color:#fff;border:0;font-weight:600;cursor:pointer}
+button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.s{width:auto;padding:6px 12px;font-size:13px;background:none;color:var(--mute);border:1px solid var(--line)}
+#sug{margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#sug:empty{display:none}
+.sg{padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.sg:first-child{border-top:0}
+.sg small{display:block;color:var(--mute);font-size:12px}
+.sg.add{color:var(--acc);font-weight:600}
+main{padding:12px 10px;overflow-x:auto}
+.n{margin-left:14px;border-left:1.5px solid var(--line)}
+main>.n{margin-left:2px;border-left:0}
+.r{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;white-space:nowrap;cursor:pointer;width:max-content;min-width:150px}
+.r.sel{background:var(--sel);outline:1.5px solid var(--acc)}
+.c{width:22px;text-align:center;color:var(--mute);flex:none}
+.ct{font-size:12px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:0 6px}
+.empty{color:var(--mute);text-align:center;padding:40px 16px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+#bar b{font-size:17px}
+#path{font-size:12.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 8px}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.add2{display:flex;gap:8px;margin-bottom:8px}
+.add2 button{width:90px}
+#msg{font-size:12.5px;color:var(--acc);min-height:16px;margin-bottom:4px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
+#sheet.h{display:none}
+.sh{background:var(--bg);width:100%;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.sh h2{margin:0;font:700 19px Georgia,serif}
+.sh label{font-size:12.5px;color:var(--mute);margin-bottom:-6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.seg button.on{border-color:var(--acc);background:var(--sel)}
+#pv{font-size:13px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+</style></head><body>
+<div class="hd"><h1>Family Tree</h1>
+<input id="q" placeholder="Type a name or full lineage…" autocomplete="off" enterkeyhint="go"><div id="sug"></div></div>
+<main id="tree"></main>
+<div id="bar">
+ <div id="msg"></div>
+ <div><b id="sn"></b></div><div id="path"></div>
+ <div class="add2" id="addrow" hidden><input id="nm" placeholder="" autocomplete="off"><button id="ok">Add</button></div>
+ <div class="btns"><button class="g" id="bc">+ Child</button><button class="g" id="bf">+ Father</button><button id="bd">Download</button></div>
+</div>
+<div id="sheet" class="h"><div class="sh">
+ <h2>Download lineage</h2><div id="shp" style="color:var(--mute)"></div>
+ <label for="from">Start from (counting back from this person)</label><select id="from"></select>
+ <label>Format</label><div class="seg"><button id="fp" class="on">Image (PNG)</button><button id="ff">PDF</button></div>
+ <div id="pv"></div>
+ <button id="go">Download</button><button class="g" id="cx">Close</button>
+ <div id="dmsg" style="font-size:13px;color:var(--mute)"></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let people=[],nid=1,sel=null,mode=null,fmt='png',closed=new Set(),DL=null;
+const DEF=['Hassan Harbi Wais Abdallah Yabeh Aden Erek Sahal Ali Yonis Abdallah Wakron (Urweyene)','Abdirahman Khaireh Wais Abdallah Yabeh Aden Erek Sahal Ali Yonis Abdallah Wakron (Urweyene)'];
+const by=id=>people.find(x=>x.id===id),kids=id=>people.filter(x=>x.f===id);
+function chain(id){const a=[];let p=by(id);while(p){a.push(p);p=p.f?by(p.f):null}return a}
+function save(){try{localStorage.setItem('famtree3',JSON.stringify({people,nid,sel}))}catch(e){}}
+function load(){try{const s=localStorage.getItem('famtree3');if(s){const o=JSON.parse(s);people=o.people;nid=o.nid;sel=o.sel;return}}catch(e){}
+  DEF.forEach(addLin);sel=people[people.length-1].id}
+function addLin(line){
+  const names=(line.replace(/\s+/g,' ').trim().match(/[^\s(]+(?:\s*\([^)]*\))?/g)||[]).reverse();let cur=null;
+  names.forEach(n=>{let f=people.find(x=>x.name.toLowerCase()===n.toLowerCase()&&(cur?x.f===cur.id:!x.f));
+    if(!f){f={id:nid++,name:n,f:cur?cur.id:null};people.push(f)}cur=f});return cur}
+function say(m){$('msg').textContent=m;setTimeout(()=>{if($('msg').textContent===m)$('msg').textContent=''},3500)}
+function pick(id,scroll){sel=id;mode=null;$('addrow').hidden=true;chain(id).slice(1).forEach(a=>closed.delete(a.id));save();render(scroll)}
+function node(p){const ks=kids(p.id),o=!closed.has(p.id);
+  return `<div class="n"><div class="r${p.id===sel?' sel':''}" data-id="${p.id}"><span class="c" data-t="${p.id}">${ks.length?(o?'▾':'▸'):'•'}</span><span>${esc(p.name)}</span>${ks.length&&!o?`<span class="ct">${ks.length}</span>`:''}</div>${o?ks.map(node).join(''):''}</div>`}
+function render(scroll){
+  const roots=people.filter(x=>!x.f);
+  $('tree').innerHTML=roots.length?roots.map(node).join(''):'<div class="empty">Type a full lineage above to begin,<br>e.g. “Ali Omar Yusuf Ibrahim”.</div>';
+  const p=sel&&by(sel);$('bar').style.display=p?'':'none';
+  if(p){$('sn').textContent=p.name;const c=chain(p.id);$('path').textContent=c.length>1?'Son of '+c.slice(1).map(x=>x.name).join(' › '):'Top of this line';$('bf').disabled=!!p.f;$('bf').style.opacity=p.f?.4:1}
+  if(scroll){const e=document.querySelector('.r.sel');e&&e.scrollIntoView({block:'center',behavior:'smooth'})}
+  sugg()}
+$('tree').onclick=e=>{const t=e.target.closest('[data-t]');if(t){const id=+t.dataset.t;closed.has(id)?closed.delete(id):closed.add(id);render();return}
+  const r=e.target.closest('.r');if(r)pick(+r.dataset.id)};
+/* suggestions */
+function sugg(){
+  const q=$('q').value.trim(),box=$('sug');if(!q){box.innerHTML='';return}
+  const tk=q.toLowerCase().split(/\s+/);
+  const hits=people.filter(p=>{const n=chain(p.id).map(x=>x.name.toLowerCase());
+    if(!n[0].startsWith(tk[0]))return false;let i=1;return tk.slice(1).every(t=>{while(i<n.length){if(n[i++].startsWith(t))return true}return false})}).slice(0,6);
+  let h=hits.map(p=>{const a=chain(p.id).slice(1,5).map(x=>x.name).join(' › ');return `<div class="sg" data-pick="${p.id}"><b>${esc(p.name)}</b><small>${a?'son of '+esc(a)+(chain(p.id).length>5?' …':''):'top of a line'}</small></div>`}).join('');
+  const sp=sel&&by(sel);
+  if(tk.length>=2)h+=`<div class="sg add" data-act="lin">+ Add as full lineage (${tk.length} names, person first)</div>`;
+  else{ if(sp)h+=`<div class="sg add" data-act="child">+ Add “${esc(q)}” as child of ${esc(sp.name)}</div>`;h+=`<div class="sg add" data-act="root">+ Add “${esc(q)}” as a new top ancestor</div>`}
+  box.innerHTML=h}
+function act(a){const q=$('q').value.trim();if(!q)return;
+  if(a==='lin'){const l=addLin(q);pick(l.id,true);say('Lineage added.')}
+  else if(a==='child'){const p={id:nid++,name:q,f:sel};people.push(p);pick(p.id,true)}
+  else{const p={id:nid++,name:q,f:null};people.push(p);pick(p.id,true)}
+  $('q').value='';render()}
+$('q').oninput=sugg;
+$('q').onkeydown=e=>{if(e.key==='Enter'){const f=$('sug').firstElementChild;if(f)f.click()}};
+$('sug').onclick=e=>{const s=e.target.closest('.sg');if(!s)return;if(s.dataset.pick){$('q').value='';pick(+s.dataset.pick,true)}else act(s.dataset.act)};
+/* add child / father */
+function openAdd(m){mode=m;$('addrow').hidden=false;$('nm').placeholder=m==='child'?'Child of '+by(sel).name:'Father of '+by(sel).name;$('nm').value='';$('nm').focus()}
+$('bc').onclick=()=>openAdd('child');$('bf').onclick=()=>{if(!by(sel).f)openAdd('father')};
+function okAdd(){const n=$('nm').value.trim();if(!n||!mode)return;const p=by(sel);
+  if(mode==='child'){const c={id:nid++,name:n,f:p.id};people.push(c);pick(c.id,true)}
+  else{const f={id:nid++,name:n,f:null};people.push(f);p.f=f.id;pick(f.id,true)}
+  $('nm').value='';say('Added '+n+'.')}
+$('ok').onclick=okAdd;$('nm').onkeydown=e=>{if(e.key==='Enter')okAdd()};
+/* export */
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+function fillFrom(){const c=chain(sel);$('from').innerHTML=c.map((p,i)=>`<option value="${i}">${ord(i+1)} · ${esc(p.name)}${i===0?' (this person)':''}</option>`).join('');$('from').value=c.length-1;pv()}
+function sub(){const c=chain(sel),k=+$('from').value;return c.slice(0,k+1).reverse()}
+function pv(){$('pv').textContent=sub().map(p=>p.name).join(' › ')}
+$('bd').onclick=()=>{$('shp').textContent='For '+by(sel).name;fillFrom();$('dmsg').textContent='';$('sheet').classList.remove('h')};
+$('cx').onclick=()=>$('sheet').classList.add('h');$('from').onchange=pv;
+$('fp').onclick=()=>{fmt='png';$('fp').classList.add('on');$('ff').classList.remove('on')};
+$('ff').onclick=()=>{fmt='pdf';$('ff').classList.add('on');$('fp').classList.remove('on')};
+function draw(list){const W=1080,cw=800,ch=92,gap=46,top=190,H=top+list.length*(ch+gap)+40,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#fffdf8';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#2b2a27';x.font='700 46px Georgia,serif';x.fillText('Lineage of '+list[list.length-1].name,W/2,86);
+  x.font='26px system-ui,sans-serif';x.fillStyle='#7a766d';x.fillText(list.length+' generations',W/2,132);
+  list.forEach((p,i)=>{const y=top+i*(ch+gap),px=(W-cw)/2,n=list.length-i;
+    if(i<list.length-1){x.strokeStyle='#b9b2a3';x.lineWidth=3;x.beginPath();x.moveTo(W/2,y+ch);x.lineTo(W/2,y+ch+gap);x.stroke()}
+    x.fillStyle=i===list.length-1?'#dff0ea':'#f3eee4';x.strokeStyle=i===list.length-1?'#2f6f5e':'#d6cfc1';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(px,y,cw,ch,18):x.rect(px,y,cw,ch);x.fill();x.stroke();
+    let fs=40;x.font=fs+'px Georgia,serif';while(x.measureText(p.name).width>cw-170&&fs>18){fs-=2;x.font=fs+'px Georgia,serif'}
+    x.fillStyle='#2b2a27';x.fillText(p.name,W/2,y+ch/2+fs/3);
+    x.textAlign='right';x.font='24px system-ui,sans-serif';x.fillStyle='#7a766d';x.fillText(ord(n),px+cw-24,y+ch/2+8);x.textAlign='center'});
+  return cv}
+async function pdf(cv){const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92)),jpg=new Uint8Array(await jb.arrayBuffer()),w=cv.width,h=cv.height,pw=595,ph=Math.round(h*pw/w),E=new TextEncoder(),parts=[],o=[];let len=0;
+  const put=b=>{const u=typeof b==='string'?E.encode(b):b;parts.push(u);len+=u.length};
+  put('%PDF-1.4\n');o[1]=len;put('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');o[2]=len;put('2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n');
+  o[3]=len;put(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>endobj\n`);
+  o[4]=len;put(`4 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`);put(jpg);put('\nendstream endobj\n');
+  const c=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;o[5]=len;put(`5 0 obj<</Length ${c.length}>>stream\n${c}\nendstream endobj\n`);
+  const xr=len;put('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(o[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+$('go').onclick=async()=>{const m=$('dmsg');
+  
+  try{const l=sub(),cv=draw(l),nm='lineage-'+l[l.length-1].name.replace(/[^\w-]+/g,'_');
+    const data=fmt==='png'?await new Promise(r=>cv.toBlob(r,'image/png')):await pdf(cv);
+    if(DL)await DL.save({filename:nm+'.'+fmt,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=nm+'.'+fmt;document.body.appendChild(a);a.click();a.remove()}m.textContent='Saved.'}catch(e){m.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file here.'}};
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.add('h')};
+(async()=>{try{DL=await window.claude?.use('downloads')}catch(e){}})();
+load();render(true);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
