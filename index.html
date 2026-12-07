@@ -162,6 +162,7 @@ body.vo #ts,body.vo #ba{display:none}body.vo #tabs{grid-template-columns:1fr 1fr
 </div></div>
 <script>
 /*@MODE@*/const GEN_MODE='admin';/*@END@*/
+const GEN_VER='2026-12-07 · v6';
 const VIEW=GEN_MODE==='view',EMB=GEN_MODE==='admin-embed',LSK=VIEW?'famtree3v':'famtree3';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let people=[],nid=1,sel=null,tgt=null,fmt='png',closed=new Set(),lexp=new Set(),anchor=null,DM={},DL=null;
@@ -241,7 +242,7 @@ $('sug').onclick=e=>{const s=e.target.closest('.sg');if(!s||(VIEW&&!s.dataset.pi
 $('ba').onclick=()=>{tgt=sel;tab('s');$('dn').focus()};
 /* settings */
 let mt;function smsg(m){$('smsg').textContent=m;clearTimeout(mt);mt=setTimeout(()=>$('smsg').textContent='',4000)}
-function renderSet(){renderDel();renderFix();renderSib();$('cnt').textContent=people.length+' people in the tree.';const p=tgt&&by(tgt);$('chip').hidden=!p;$('addbox').hidden=!p;
+function renderSet(){renderDel();renderFix();renderSib();$('cnt').textContent=people.length+' people in the tree. App version '+GEN_VER+'.';const p=tgt&&by(tgt);$('chip').hidden=!p;$('addbox').hidden=!p;
   if(p){$('chip').innerHTML=`Adding under <b>${esc(p.name)}</b><small>${esc(sons(p))}</small>`;$('adf').style.display=p.f?'none':''}}
 $('sq').oninput=()=>{const q=$('sq').value.trim();$('ssug').innerHTML=q?hitsHtml(match(q)):''};
 $('ssug').onclick=e=>{const s=e.target.closest('.sg');if(!s)return;tgt=+s.dataset.pick;$('sq').value='';$('ssug').innerHTML='';renderSet();$('dn').focus()};
@@ -470,6 +471,9 @@ async function addAsk(line){const t=toks(line);if(!t.length)return null;const to
 (async()=>{try{DL=await window.claude?.use('downloads')}catch(e){}
   if(!DL)DL={save:async({filename,data})=>{const ty=/\.pdf$/.test(filename)?'application/pdf':'image/png',b=new Blob([data],{type:ty}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}})();
 if(VIEW)document.body.classList.add('vo');
+/* drop any old service worker / cache of this app so updates always show */
+if(GEN_MODE==='admin'&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{const here=new URL('./',location.href).href,mine=rs.filter(r=>r.scope===here);if(!mine.length)return;
+  Promise.all(mine.map(r=>r.unregister())).then(()=>window.caches?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0).then(()=>{try{if(!sessionStorage.getItem('gen_sw_reload')){sessionStorage.setItem('gen_sw_reload','1');location.reload()}}catch(e){}})}).catch(()=>{})}
 $('sync').onclick=()=>{setSync('connecting');pull().then(push)};
 load();lastSig=sig();if(sel&&by(sel))openPath(sel);tab('v');
 pull();setInterval(pull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
